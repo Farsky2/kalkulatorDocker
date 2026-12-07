@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kalkulator Farid</title>
+<style>
+  :root { --bg:#eef1f5; --panel:#1f2937; --layar:#111827; --teks:#f9fafb; --tombol:#374151; --op:#3b82f6; --hapus:#ef4444; --sama:#10b981; }
+  * { box-sizing:border-box; }
+  body { margin:0; min-height:100vh; display:grid; place-items:center; background:var(--bg); font-family:system-ui,Segoe UI,Arial,sans-serif; }
+  .kalkulator { width:320px; padding:20px; background:var(--panel); border-radius:18px; box-shadow:0 10px 30px rgba(0,0,0,.25); }
+  h1 { margin:0 0 12px; font-size:16px; font-weight:600; color:#9ca3af; text-align:center; }
+  #layar { background:var(--layar); color:var(--teks); font-size:34px; text-align:right; padding:16px 12px; border-radius:10px; min-height:70px; overflow-x:auto; white-space:nowrap; }
+  .tombol { display:grid; grid-template-columns:repeat(4,1fr); gap:10px; margin-top:14px; }
+  button { padding:16px 0; font-size:20px; color:var(--teks); background:var(--tombol); border:0; border-radius:10px; cursor:pointer; }
+  button:hover { filter:brightness(1.2); }
+  .op { background:var(--op); } .hapus { background:var(--hapus); } .sama { background:var(--sama); grid-column:span 2; }
+</style>
+</head>
+<body>
+  <main class="kalkulator">
+    <h1>Kalkulator Sederhana - Farid</h1>
+    <div id="layar">0</div>
+    <div class="tombol">
+      <button class="hapus" onclick="hapusSemua()">C</button>
+      <button class="hapus" onclick="hapusSatu()">⌫</button>
+      <button class="op" onclick="tekan('%')">%</button>
+      <button class="op" onclick="tekan('/')">÷</button>
+
+      <button onclick="tekan('7')">7</button>
+      <button onclick="tekan('8')">8</button>
+      <button onclick="tekan('9')">9</button>
+      <button class="op" onclick="tekan('*')">×</button>
+
+      <button onclick="tekan('4')">4</button>
+      <button onclick="tekan('5')">5</button>
+      <button onclick="tekan('6')">6</button>
+      <button class="op" onclick="tekan('-')">−</button>
+
+      <button onclick="tekan('1')">1</button>
+      <button onclick="tekan('2')">2</button>
+      <button onclick="tekan('3')">3</button>
+      <button class="op" onclick="tekan('+')">+</button>
+
+      <button onclick="tekan('0')">0</button>
+      <button onclick="tekan('.')">.</button>
+      <button class="sama" onclick="hitung()">=</button>
+    </div>
+  </main>
+
+<script>
+  const layar = document.getElementById("layar");
+  let ekspresi = "";
+
+  function tampil() { layar.textContent = ekspresi === "" ? "0" : ekspresi.replace(/\*/g,"×").replace(/\//g,"÷"); }
+  function tekan(x) { ekspresi += x; tampil(); }
+  function hapusSemua() { ekspresi = ""; tampil(); }
+  function hapusSatu() { ekspresi = ekspresi.slice(0, -1); tampil(); }
+
+  function hitung() {
+    try {
+      if (!/^[0-9+\-*/%.\s]+$/.test(ekspresi)) throw new Error();
+      const hasil = Function('"use strict"; return (' + ekspresi.replace(/%/g, "/100") + ')')();
+      if (!isFinite(hasil)) throw new Error();
+      ekspresi = String(Math.round(hasil * 1e10) / 1e10);
+    } catch (e) {
+      ekspresi = "";
+      layar.textContent = "Error";
+      return;
+    }p'
+    tampil();
+  }
+
+  document.addEventListener("keydown", (e) => {
+    if ("0123456789+-*/.%".includes(e.key)) tekan(e.key);
+    else if (e.key === "Enter") hitung();
+    else if (e.key === "Backspace") hapusSatu();
+    else if (e.key === "Escape") hapusSemua();
+  });
+</script>
+</body>
+</html>
